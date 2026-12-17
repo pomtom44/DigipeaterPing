@@ -32,3 +32,11 @@ All via environment variables, no config file:
 ## Self-hosting
 
 Run this under a callsign you hold, set `PING_CALLSIGN` (and `PING_SSID` if you use one), then point the digipeater's Signal Test tab at that callsign.
+
+### Docker
+
+```bash
+PING_CALLSIGN=YOURCALL PING_SSID=16 docker compose up -d --build
+```
+
+`compose.yaml` mounts `/data` as a named volume and sets `DB_PATH=/data/pings.db`, so ping history survives a rebuild/redeploy. It also joins an external `proxy` network for a reverse proxy to reach it by container name (`digiping:8080`) — create that network first (`docker network create proxy`) or drop the `networks:` block and publish a port instead if you're not fronting it with one.

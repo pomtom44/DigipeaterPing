@@ -1,0 +1,41 @@
+# DigipeaterPing - APRS-IS message-ping listener for RF reach testing.
+# Komodo Stack repo: pomtom44/DigipeaterPing (root)  |  Host: docker-dmz
+# URL: https://digiping.zl4st.com (via caddy-dmz, see that Stack's Caddyfile)
+#
+# pull_policy: build rebuilds from this repo's source on every Deploy -
+# fleet-wide policy is poll_for_updates on / auto_update off / webhook off,
+# so a new commit here only ships on a manual Deploy click in Komodo.
+#
+# PING_CALLSIGN / PING_SSID / APRS_IS_SERVER come from this Stack's
+# Environment tab in the Komodo UI (gitignored, not committed) - same
+# pattern as every other Stack in this fleet, even though none of these
+# values are actually secret (the callsign already beacons publicly).
+# PING_PASSCODE is left unset here on purpose: config.py auto-derives it
+# from PING_CALLSIGN, so there's nothing to store.
+
+services:
+  digiping:
+    build: .
+    image: digiping:local
+    pull_policy: build
+    container_name: digiping
+    restart: unless-stopped
+    environment:
+      PING_CALLSIGN: ${PING_CALLSIGN}
+      PING_SSID: ${PING_SSID}
+      APRS_IS_SERVER: ${APRS_IS_SERVER:-aunz.aprs2.net}
+      DB_PATH: /data/pings.db
+      HTTP_PORT: 8080
+    volumes:
+      - digiping-data:/data
+    networks:
+      - proxy
+    # No ports published: only reachable through caddy-dmz on the proxy network
+
+networks:
+  proxy:
+    external: true
+    name: proxy
+
+volumes:
+  digiping-data:
